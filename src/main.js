@@ -118,6 +118,18 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  // macOS Yerel Ağ izni yardım penceresi
+  document.getElementById('localnet-open-btn').addEventListener('click', async () => {
+    try {
+      await invoke('open_local_network_settings');
+    } catch (e) {
+      toast('Ayarlar açılamadı. Sistem Ayarları → Gizlilik ve Güvenlik → Yerel Ağ bölümüne gidin.', 'error');
+    }
+  });
+  document.getElementById('localnet-close-btn').addEventListener('click', () => {
+    document.getElementById('localnet-modal').classList.remove('visible');
+  });
+
   // Keşif durumu değişince (ok / degraded / error) başlıktaki noktayı güncelle
   listen('discovery-status', (event) => applyDiscoveryStatus(event.payload));
 
@@ -182,6 +194,11 @@ document.addEventListener("DOMContentLoaded", () => {
   // Genel hata/iptal mesajı
   listen('transfer-event', (event) => {
     const msg = event.payload;
+    // macOS Yerel Ağ izni engeli (Rust tarafı bu ifadeyle mesaj üretiyor) —
+    // kullanıcıyı tek tıkla doğru ayar sayfasına götüren pencereyi aç.
+    if (msg.includes('"Yerel Ağ" izni')) {
+      document.getElementById('localnet-modal').classList.add('visible');
+    }
     if (msg.includes('ERİŞİM_REDDEDİLDİ')) {
       toast('Karşı taraf aktarımı reddetti', 'error');
       if (activeTransferId) {

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- macOS 15 (Sequoia) ve sonrasında uygulamaların yerel ağdaki cihazlarla
+	     konuşması "Yerel Ağ" iznine bağlı. İzin verilmezse (ya da bu açıklama
+	     yoksa izin penceresi düzgün çıkmaz) giden bağlantılar anında
+	     "No route to host (os error 65)" ile düşer; dosya ALMAK çalışır ama
+	     GÖNDERMEK çalışmaz. Tauri bu dosyayı otomatik olarak uygulamanın
+	     Info.plist'ine birleştirir. -->
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>VeriShare, aynı ağdaki iş arkadaşlarınızın cihazlarını bulmak ve dosya göndermek/almak için yerel ağa erişmelidir.</string>
+</dict>
+</plist>

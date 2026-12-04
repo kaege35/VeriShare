@@ -181,6 +181,25 @@ fn show_in_folder(path: String) -> Result<(), String> {
     Ok(())
 }
 
+// macOS "Gizlilik ve Güvenlik → Yerel Ağ" sayfasını doğrudan açar. İzin penceresi
+// daha önce kapatıldı/reddedildiyse macOS tekrar sormaz; kullanıcıyı Ayarlar'da
+// menüleri gezdirmeden doğru sayfaya götürmek için.
+#[tauri::command]
+fn open_local_network_settings() -> Result<(), String> {
+    #[cfg(target_os = "macos")]
+    {
+        std::process::Command::new("open")
+            .arg("x-apple.systempreferences:com.apple.preference.security?Privacy_LocalNetwork")
+            .spawn()
+            .map_err(|e| e.to_string())?;
+        Ok(())
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        Err("Bu ayar yalnızca macOS'ta bulunur.".to_string())
+    }
+}
+
 #[tauri::command]
 fn open_file(path: String) -> Result<(), String> {
     #[cfg(target_os = "windows")]
@@ -219,6 +238,7 @@ pub fn run() {
             get_settings,
             set_download_dir,
             open_file,
+            open_local_network_settings,
             show_in_folder
         ])
         .plugin(tauri_plugin_opener::init())

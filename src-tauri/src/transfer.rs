@@ -518,6 +518,28 @@ async fn handle_incoming(
     Ok(())
 }
 
+/// Bağlantı hatasını kullanıcıya anlaşılır bir mesaja çevirir.
+/// macOS 15+ "Yerel Ağ" izni verilmemişse giden TCP bağlantıları İŞLETİM SİSTEMİ
+/// tarafından anında `EHOSTUNREACH` (65, "No route to host") ile reddedilir — oysa
+/// gelen bağlantılar etkilenmediği için "dosya alabiliyorum ama gönderemiyorum"
+/// tablosu çıkar. Bu hata gerçekten ulaşılamayan bir cihazda da görülebildiği
+/// için mesaj kesin hüküm vermez, ama en olası sebebi ilk sırada söyler.
+fn connect_failure_message(peer_ip: &str, e: &std::io::Error) -> String {
+    #[cfg(target_os = "macos")]
+    {
+        if e.raw_os_error() == Some(65) {
+            return format!(
+                "Karşı cihaza ({}) bağlanılamadı (No route to host). Mac'te bunun en olası sebebi \"Yerel Ağ\" izni: Sistem Ayarları → Gizlilik ve Güvenlik → Yerel Ağ bölümünde VeriShare'i açın ve uygulamayı yeniden başlatın. Cihaz gerçekten ağdan ayrılmış ya da farklı bir ağda da olabilir ('Ağı Tara' deneyin).",
+                peer_ip
+            );
+        }
+    }
+    format!(
+        "Karşı cihaza ({}) bağlanılamadı: {}. Cihaz ağdan ayrılmış ya da kapalı olabilir, veya güvenlik duvarı gelen bağlantıyı engelliyor.",
+        peer_ip, e
+    )
+}
+
 // ─── GİDEN TRANSFER ────────────────────────────────────────────────────────
 pub async fn send_items(peer_ip: &str, paths: Vec<PathBuf>, app: AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     // Bağlantıya zaman aşımı: eskiden, ağdan ayrılmış/eski bir IP'ye gönderirken
@@ -530,13 +552,7 @@ pub async fn send_items(peer_ip: &str, paths: Vec<PathBuf>, app: AppHandle) -> R
     .await
     {
         Ok(Ok(s)) => s,
-        Ok(Err(e)) => {
-            return Err(format!(
-                "Karşı cihaza ({}) bağlanılamadı: {}. Cihaz ağdan ayrılmış ya da kapalı olabilir, veya güvenlik duvarı gelen bağlantıyı engelliyor.",
-                peer_ip, e
-            )
-            .into())
-        }
+        Ok(Err(e)) => return Err(connect_failure_message(peer_ip, &e).into()),
         Err(_) => {
             return Err(format!(
                 "Karşı cihaza ({}) bağlanılamadı: 5 sn içinde yanıt yok. Cihaz ağdan ayrılmış olabilir ('Ağı Tara' deneyin) ya da güvenlik duvarı bağlantıyı engelliyor.",

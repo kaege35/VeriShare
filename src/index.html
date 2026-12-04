@@ -21,7 +21,7 @@
       <label class="login-label">Kullanıcı Adı</label>
       <input class="login-input" id="name-input" type="text" placeholder="Adınızı giriniz" maxlength="24" autofocus>
       <button class="login-btn" id="join-btn">Oturum Aç</button>
-      <div class="login-version">v6.2.0</div>
+      <div class="login-version">v6.2.1</div>
     </div>
   </div>
 
@@ -41,7 +41,7 @@
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
           </svg>
         </button>
-        <div class="app-version-badge">v6.2.0</div>
+        <div class="app-version-badge">v6.2.1</div>
       </div>
     </header>
 
@@ -184,6 +184,22 @@
       </div>
       <div class="modal-actions" style="margin-top: 16px; grid-template-columns: 1fr;">
         <button class="modal-btn decline" id="diag-close-btn">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- macOS Yerel Ağ izni yardımı: giden bağlantı "No route to host" ile düşünce
+       otomatik açılır; tek tıkla doğru ayar sayfasına götürür. -->
+  <div class="modal-overlay" id="localnet-modal">
+    <div class="modal">
+      <div class="modal-title">🔒 Yerel Ağ İzni Gerekli</div>
+      <div class="settings-hint" style="font-size: 13px; line-height: 1.5; margin-bottom: 8px;">
+        macOS, VeriShare'in yerel ağdaki cihazlara dosya göndermesini engelliyor.
+        Açılan sayfada <strong>VeriShare</strong>'in yanındaki anahtarı açın, sonra uygulamayı kapatıp yeniden açın.
+      </div>
+      <div class="modal-actions" style="margin-top: 20px;">
+        <button class="modal-btn accept" id="localnet-open-btn">Ayarları Aç</button>
+        <button class="modal-btn decline" id="localnet-close-btn">Kapat</button>
       </div>
     </div>
   </div>

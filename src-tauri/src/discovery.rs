@@ -958,6 +958,9 @@ pub fn diagnostics() -> DiagnosticsReport {
             TRANSFER_PORT, e
         ));
     }
+    if cfg!(target_os = "macos") {
+        hints.push("macOS: Sistem Ayarları → Gizlilik ve Güvenlik → Yerel Ağ bölümünde VeriShare AÇIK olmalı. Kapalıysa cihazları listede görür ve dosya ALABİLİRSİNİZ ama dosya GÖNDEREMEZSİNİZ (\"No route to host\" hatası). Listede VeriShare hiç yoksa uygulamayı kapatıp açın ve çıkan izin penceresine \"İzin Ver\" deyin.".to_string());
+    }
     if interfaces.len() >= 3 {
         hints.push("Birden fazla ağ arayüzü var (VPN/sanal adaptör olabilir). Hepsi otomatik kullanılıyor; yine de sorun sürerse VPN'i geçici kapatmayı deneyin.".to_string());
     }

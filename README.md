@@ -27,6 +27,20 @@ npm run tauri dev
 
 ## Sürüm Notları 📝
 
+### v6.2.1 — macOS "Yerel Ağ" izni düzeltmesi
+- **Sorun:** Mac'te dosya ALINABİLİYOR ama GÖNDERİLEMİYORDU; hata:
+  `No route to host (os error 65)`. Sebep: macOS 15+ "Yerel Ağ" izni verilmemiş
+  uygulamaların yerel ağdaki cihazlara GİDEN bağlantılarını işletim sistemi anında
+  reddediyor; gelen bağlantılar ve cihaz listesi etkilenmediği için cihazlar
+  listede görünüyordu.
+- `src-tauri/Info.plist` eklendi (`NSLocalNetworkUsageDescription`) — izin penceresi
+  artık açıklamalı ve düzgün çıkıyor.
+- Bu hata macOS'ta artık "Sistem Ayarları → Gizlilik ve Güvenlik → Yerel Ağ" yönergesiyle
+  açıklanıyor; Ağ Tanılama paneline de macOS ipucu eklendi.
+- Not: uygulama Apple Developer ID ile imzalanmadığı (ad-hoc) için macOS her
+  güncellemede uygulamayı "yeni" sayıp izni yeniden isteyebilir. Kalıcı çözüm
+  Developer ID imzası + notarization.
+
 ### v6.2.0 — Keşif güvenilirliği (cihaz görünmeme / giriş yapamama düzeltmeleri)
 Sahada görülen iki sorunun kök nedenleri bulunup giderildi: (1) cihazların
 zaman zaman listede görünmemesi, interneti kapatıp açınca düzelmesi; (2) bir
