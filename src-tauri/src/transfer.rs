@@ -32,6 +32,11 @@ pub enum TransferProtocol {
         total_size: u64,
         total_files: u32,
         id: String,
+        /// Göndericinin görünen adı. Eski sürümler bu alanı göndermez; serde
+        /// default sayesinde boş gelir ve alıcı "Bilinmeyen cihaz" gösterir.
+        /// Eski alıcılar bilinmeyen alanı yok sayar, uyumluluk bozulmaz.
+        #[serde(default)]
+        sender_name: String,
     },
     TransferAccepted,
     TransferDeclined,
@@ -271,7 +276,12 @@ async fn handle_incoming(
 
         match msg {
             // ── Transfer isteği geldi ────────────────────────────────────────
-            TransferProtocol::TransferRequest { total_size, total_files, id } => {
+            TransferProtocol::TransferRequest { total_size, total_files, id, sender_name } => {
+                // Ağdan gelen metin: boşluk kırp ve makul uzunlukla sınırla.
+                let sender: String = {
+                    let t: String = sender_name.trim().chars().take(60).collect();
+                    if t.is_empty() { "Bilinmeyen cihaz".to_string() } else { t }
+                };
                 let cancel = register_cancel_token(&id).await;
                 active_cancel = Some(cancel);
                 batch_id       = id.clone();
@@ -300,15 +310,16 @@ async fn handle_incoming(
                     .builder()
                     .title("VeriShare — Gelen İstek")
                     .body(format!(
-                        "{} dosya ({}) göndermek istiyor. Kabul ediyor musunuz?",
-                        total_files, format_size(total_size)
+                        "{} sana {} dosya ({}) göndermek istiyor. Kabul ediyor musunuz?",
+                        sender, total_files, format_size(total_size)
                     ))
                     .show();
 
                 let _ = app.emit("transfer-request", serde_json::json!({
                     "id":          id.as_str(),
                     "total_size":  total_size,
-                    "total_files": total_files
+                    "total_files": total_files,
+                    "sender_name": sender.as_str()
                 }));
 
                 // Kullanıcı REQUEST_TIMEOUT_SECS içinde yanıt vermezse otomatik
@@ -333,7 +344,8 @@ async fn handle_incoming(
                 let _ = app.emit("transfer-initiated", serde_json::json!({
                     "transfer_id": batch_id.as_str(),
                     "text":        batch_label.as_str(),
-                    "dir":         "in"
+                    "dir":         "in",
+                    "peer_name":   sender.as_str()
                 }));
             }
 
@@ -619,6 +631,7 @@ pub async fn send_items(peer_ip: &str, paths: Vec<PathBuf>, app: AppHandle) -> R
         total_size,
         total_files: all_files.len() as u32,
         id: transfer_id.clone(),
+        sender_name: crate::discovery::self_name(),
     }).await?;
 
     // Yanıt bekle (iptal edilebilir)

@@ -783,6 +783,15 @@ body::after {
   min-width: 0;
 }
 
+.log-peer {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .log-text strong {
   color: var(--text);
   font-weight: 500;

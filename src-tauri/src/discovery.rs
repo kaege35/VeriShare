@@ -149,6 +149,16 @@ pub fn force_announce_now() {
     FORCE_ANNOUNCE.notify_one();
 }
 
+/// Bu cihazın görünen adı — dosya gönderirken alıcıya "kimden geldiği"
+/// bilgisi olarak iletilir. Keşif henüz başlamadıysa boş döner.
+pub fn self_name() -> String {
+    SELF_INFO
+        .lock()
+        .ok()
+        .and_then(|g| g.as_ref().map(|i| i.name.clone()))
+        .unwrap_or_default()
+}
+
 pub async fn force_announce() {
     force_announce_now();
 }

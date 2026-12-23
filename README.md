@@ -27,6 +27,16 @@ npm run tauri dev
 
 ## Sürüm Notları 📝
 
+### v6.2.2 — macOS izin kimliği ve "kimden geldi" bilgisi
+- **macOS imzası:** `tauri.conf.json`'a `bundle.macOS.signingIdentity: "-"` eklendi.
+  Önceden paket hiç imzalanmıyordu (yalnızca derleyicinin eklediği imza vardı,
+  `Info.plist` imzaya bağlı değildi); macOS "Yerel Ağ" iznini uygulamaya bağlayamıyordu.
+  Artık paket `com.verishare.app` kimliğiyle ve Info.plist bağlı şekilde imzalanıyor.
+  Developer ID olmadığı için her güncellemede izin yeniden istenebilir.
+- **Gönderen bilgisi:** gelen istek penceresinde, bildirimde ve işlem geçmişinde
+  dosyanın kimden geldiği yazıyor. Eski sürümler bu alanı göndermez; "Bilinmeyen cihaz" görünür.
+- Dosya/cihaz adları artık arayüze HTML olarak kaçırılarak (escape) basılıyor.
+
 ### v6.2.1 — macOS "Yerel Ağ" izni düzeltmesi
 - **Sorun:** Mac'te dosya ALINABİLİYOR ama GÖNDERİLEMİYORDU; hata:
   `No route to host (os error 65)`. Sebep: macOS 15+ "Yerel Ağ" izni verilmemiş

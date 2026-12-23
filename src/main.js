@@ -187,8 +187,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Gelen transfer isteği — modal göster
   listen('transfer-request', (event) => {
-    const { id, total_files, total_size } = event.payload;
-    showModal(id, total_files, total_size);
+    const { id, total_files, total_size, sender_name } = event.payload;
+    showModal(id, total_files, total_size, sender_name);
   });
 
   // Genel hata/iptal mesajı
@@ -218,8 +218,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Transfer başladı (her iki yön)
   listen('transfer-initiated', (event) => {
-    const { transfer_id, text, dir } = event.payload;
-    addLog(transfer_id, text, dir, dir === 'out' ? 'Onay bekleniyor...' : 'Başlıyor...');
+    const { transfer_id, text, dir, peer_name } = event.payload;
+    addLog(transfer_id, text, dir, dir === 'out' ? 'Onay bekleniyor...' : 'Başlıyor...', peer_name);
     if (dir === 'out') activeTransferId = transfer_id;
   });
 
@@ -395,8 +395,9 @@ async function openSettingsModal() {
 // ─── MODAL ────────────────────────────────────────────────
 let currentTransferId = null;
 
-function showModal(transferId, count, size) {
+function showModal(transferId, count, size, senderName) {
   currentTransferId = transferId;
+  document.getElementById('modal-sender').textContent = `Gönderen: ${senderName || 'Bilinmeyen cihaz'}`;
   document.getElementById('modal-file-name').textContent = `${count} adet içerik`;
   document.getElementById('modal-file-meta').textContent = formatSize(size);
   document.getElementById('incoming-modal').classList.add('visible');
@@ -503,9 +504,21 @@ function showDropUI(show) {
  * Butonlar başlangıçta gizlidir; updateLog ile statusClass ve savedPath
  * geldiğinde gösterilir.
  */
-function addLog(transferId, fileName, direction, statusText) {
+// Ağdan gelen metinler (dosya/cihaz adı) innerHTML'e girdiği için kaçırılmalı.
+function escapeHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, (c) => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+  ));
+}
+
+function addLog(transferId, fileName, direction, statusText, peerName) {
   if (logItems[transferId]) return;   // duplicate koruması
   logItems[transferId] = true;
+
+  // Gelen transferde "kimden", giden transferde (biliniyorsa) "kime" yazılır.
+  const peerLine = peerName
+    ? `<div class="log-peer">${direction === 'in' ? 'Gönderen' : 'Alıcı'}: ${escapeHtml(peerName)}</div>`
+    : '';
 
   const list = document.getElementById('log-list');
 
@@ -520,7 +533,7 @@ function addLog(transferId, fileName, direction, statusText) {
 
   el.innerHTML = `
     <div class="log-icon ${direction === 'out' ? 'log-dir-out' : 'log-dir-in'}">${dirIcon}</div>
-    <div class="log-text"><strong>${fileName}</strong></div>
+    <div class="log-text"><strong>${escapeHtml(fileName)}</strong>${peerLine}</div>
     <div class="log-progress"><div class="log-progress-fill" style="width:0%"></div></div>
     <div>
       <div class="log-status">${statusText}</div>
